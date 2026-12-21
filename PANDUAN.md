@@ -29,25 +29,39 @@ Target: 4 minggu plus 2 sampai 3 hari pemanasan, sekitar 6 sampai 8 jam per ming
 
 ## Cara jalanin
 
-**Opsi A, Google Colab (paling gampang, nggak perlu install):**
-1. Push folder ini ke GitHub dulu (lihat bagian akhir).
-2. Buka colab.research.google.com, pilih File, Open notebook, tab GitHub, lalu cari repo lu.
-3. Di sel paling atas tambahin:
-   ```
-   !git clone https://github.com/USERNAME/ai-risk-forecasting-lab.git
-   %cd ai-risk-forecasting-lab
-   !python src/generate_data.py
-   ```
-4. Dashboard Streamlit nggak bisa jalan di Colab. Untuk Lab 4 pakai opsi B.
+Datanya (`data/*.csv`) udah ada di repo, jadi nggak perlu generate ulang.
 
-**Opsi B, laptop sendiri:**
+**Opsi A, Google Colab lewat Google Drive (Lab 0 sampai 3, nggak perlu install):**
+
+Clone langsung dari GitHub di Colab nggak bisa selama repo masih private (butuh token), dan hasil kerja nggak kesimpan. Pakai Drive aja:
+
+1. Di halaman repo GitHub, klik **Code → Download ZIP**. Extract, lalu upload folder `ai-risk-forecasting-lab` ke **My Drive**. Kalau nama foldernya jadi `ai-risk-forecasting-lab-main`, ganti dulu jadi `ai-risk-forecasting-lab`.
+2. Di Drive, buka folder `notebooks`, klik kanan file lab-nya, pilih **Open with → Google Colaboratory**.
+3. Tambahin sel ini di paling atas notebook. Jalankan sekali tiap kali buka notebook, lalu izinkan akses Drive:
+   ```python
+   from google.colab import drive
+   drive.mount('/content/drive')
+   %cd /content/drive/MyDrive/ai-risk-forecasting-lab/notebooks
+   ```
+4. Kerjain seperti biasa. Notebook otomatis kesimpan di Drive, dan gambar masuk ke `reports/figures/` di Drive.
+
+Semua library yang dipakai Lab 0 sampai 3 udah terpasang di Colab.
+
+**Opsi B, laptop sendiri (wajib untuk Lab 4, dashboard Streamlit nggak bisa jalan di Colab):**
+
+Pakai folder yang sama dari ZIP tadi, atau download dari Drive. Lalu di terminal, dari dalam folder itu:
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows. Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python src/generate_data.py
 jupyter lab notebooks/
+streamlit run dashboard/app.py
 ```
+
+**Nyimpen progres ke GitHub (tiap selesai satu lab):**
+1. Download notebook yang udah lu kerjain dari Drive (dan gambar barunya dari `reports/figures/`).
+2. Di halaman repo, masuk ke folder yang sesuai, klik **Add file → Upload files**, lalu taruh file-nya. File lama dengan nama yang sama otomatis ketimpa.
+3. Tulis pesan commit yang jelas, misalnya `Complete Lab 1: SARIMA beats seasonal naive`, lalu **Commit changes**.
 
 ## Cara kerja tiap lab
 
@@ -73,5 +87,5 @@ jupyter lab notebooks/
 
 1. Isi semua `[...]` di `README.md` dengan hasil lu sendiri, lalu hapus catatan "Status: in progress".
 2. Pastikan gambar di `reports/figures/` ke-commit (README nampilin fan chart-nya).
-3. Push ke GitHub.
+3. Upload ke GitHub (caranya di bagian "Nyimpen progres ke GitHub").
 4. Tambahin ke portfolio sebagai **personal project** dengan 1 kalimat hasil yang konkret, misalnya "SARIMA cut forecast error by X% vs a seasonal baseline; severe-case liquidity breach probability Y%".
