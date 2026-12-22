@@ -1,8 +1,7 @@
-"""Reusable risk functions for the dashboard (Lab 4).
+"""Reusable risk functions for the dashboard.
 
-Move your working code from Lab 3 into these functions. The dashboard imports
-them, so it only shows results once every function here is implemented.
-Keep them pure: inputs in, numbers out, no plotting and no global state.
+The same model as Lab 3, written as pure functions: inputs in, numbers out,
+no plotting and no global state.
 """
 from __future__ import annotations
 
@@ -21,12 +20,19 @@ def load_claims() -> pd.DataFrame:
 
 def fit_severity(claims: pd.DataFrame) -> dict[str, tuple[float, float]]:
     """Lognormal (mu, sigma) per line, by maximum likelihood. See Lab 3, step 1."""
-    raise NotImplementedError("TODO: copy your Lab 3 step 1 solution here")
+    sev = {}
+    for line, g in claims.groupby("line"):
+        logx = np.log(g["amount_idr_mn"])
+        sev[line] = (float(logx.mean()), float(logx.std(ddof=0)))
+    return sev
 
 
 def fit_frequency(claims: pd.DataFrame) -> pd.Series:
     """Daily Poisson rate per calendar month, index 1..12. See Lab 3, step 2."""
-    raise NotImplementedError("TODO: copy your Lab 3 step 2 solution here")
+    daily = claims.groupby(claims["date"].dt.normalize()).size()
+    start, end = daily.index.min(), daily.index.max()
+    daily = daily.reindex(pd.date_range(f"{start.year}-01-01", f"{end.year}-12-31"), fill_value=0)
+    return daily.groupby(daily.index.month).mean()
 
 
 def simulate_liquidity(
@@ -47,12 +53,45 @@ def simulate_liquidity(
     seed: int = 0,
 ) -> np.ndarray:
     """Month-end liquid cash paths, shape (n_sims, 12), IDR billions. See Lab 3, step 6."""
-    raise NotImplementedError("TODO: generalise your Lab 3 simulate() into this function")
+    rng = np.random.default_rng(seed)
+    lines = sorted(sev)
+    shares = np.array([line_shares[l] for l in lines], dtype=float)
+    shares = shares / shares.sum()
+    mu = np.array([sev[l][0] for l in lines])
+    sg = np.array([sev[l][1] for l in lines])
+
+    cash = np.empty((n_sims, 12))
+    level = np.full(n_sims, start_cash) - equity * equity_shock
+    for m in range(12):
+        n = rng.poisson(lam_by_month[m + 1] * DAYS[m] * freq_mult, n_sims)
+        which = rng.choice(len(lines), size=n.sum(), p=shares)
+        amounts = rng.lognormal(mu[which], sg[which]) * sev_mult / 1000  # IDR mn -> bn
+        claims = np.bincount(np.repeat(np.arange(n_sims), n), weights=amounts, minlength=n_sims)
+        premium = rng.normal(premium_mean, premium_sd, n_sims) * prem_mult
+        level = level + premium - opex - claims
+        cash[:, m] = level
+    return cash
+
+
+def breach_probability(paths: np.ndarray, buffer: float) -> float:
+    """Share of paths whose month-end cash falls below the buffer at least once."""
+    return float((paths.min(axis=1) < buffer).mean())
+
+
+def extra_cash_needed(paths: np.ndarray, buffer: float, target: float = 0.05) -> float:
+    """Extra starting cash that brings the breach probability down to `target`.
+
+    Starting cash shifts every path by the same amount, so a path stays above the
+    buffer when extra > buffer - its lowest month. The answer is a quantile of that gap.
+    """
+    gap = buffer - paths.min(axis=1)
+    return float(max(0.0, np.quantile(gap, 1 - target)))
 
 
 def var(losses: np.ndarray, p: float) -> float:
-    raise NotImplementedError("TODO: copy from Lab 3 step 4")
+    return float(np.quantile(losses, p))
 
 
 def es(losses: np.ndarray, p: float) -> float:
-    raise NotImplementedError("TODO: copy from Lab 3 step 4")
+    v = var(losses, p)
+    return float(np.asarray(losses)[np.asarray(losses) >= v].mean())

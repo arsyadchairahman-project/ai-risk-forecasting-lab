@@ -2,7 +2,7 @@
 
 *Personal project, synthetic data.*
 
-How much cash does a general insurer need to keep liquid, and how far ahead can its cashflow be forecast with confidence? This project answers both for a fictional insurer, using time series models, machine learning and Monte Carlo simulation.
+How much cash does a general insurer need to keep liquid, and how far ahead can its cashflow be forecast with confidence? This project answers both for a fictional insurer, using time series models, machine learning and Monte Carlo simulation, and ends in an interactive stress-testing dashboard.
 
 All data is simulated (`src/generate_data.py`), so no company data is involved.
 
@@ -27,6 +27,7 @@ All data is simulated (`src/generate_data.py`), so no company data is involved.
 | [Lab 1: time series](notebooks/lab1_time_series.ipynb) | STL decomposition, ADF tests, naive baselines, ETS, SARIMA, MASE |
 | [Lab 2: cashflow forecasting](notebooks/lab2_cashflow_forecasting.ipynb) | leakage-safe lag features, gradient boosting with recursive multi-step forecasts, direct vs component forecasting, rolling-origin backtest, prediction intervals |
 | [Lab 3: risk simulation](notebooks/lab3_risk_simulation.ipynb) | lognormal severity and Poisson frequency by MLE, compound Poisson Monte Carlo, VaR and Expected Shortfall, historical market VaR, 12-month liquidity scenarios, one-driver-at-a-time sensitivity |
+| [Dashboard](dashboard/app.py) | Streamlit app on the Lab 3 model ([`src/risk_engine.py`](src/risk_engine.py)): set the stress, see breach probability, fan chart, VaR, extra cash needed and which driver matters most |
 
 The notebooks are written in Indonesian.
 
@@ -44,7 +45,12 @@ The notebooks are written in Indonesian.
 - The simulation treats months as independent, while a catastrophe can trigger claims over several months. With real data this would be tested with the autocorrelation of monthly claim counts.
 - Premium income is not linked to the market shock; in a real crisis new business also falls.
 - The 80% prediction interval covered only 62% of outcomes because SARIMA assumes normal errors. Wider intervals or a separate catastrophe buffer are needed before using them for cash decisions.
-- Next step: an interactive stress-testing dashboard (`dashboard/app.py` is a scaffold, not finished yet).
+
+## Dashboard
+
+![Dashboard, severe scenario](reports/figures/dashboard.png)
+
+Base, adverse and severe presets reproduce the Lab 3 results; Custom unlocks the sliders. The extra-cash figure is computed exactly (IDR 47 bn for the severe case) rather than on the 5 bn grid used in Lab 3.
 
 ## Run it
 
@@ -53,6 +59,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 python src/generate_data.py
 jupyter lab notebooks/
+streamlit run dashboard/app.py
 ```
 
 ## References
