@@ -1,6 +1,6 @@
 # Cashflow forecasting and liquidity stress testing for an insurer
 
-*Personal project, synthetic data.*
+*Personal project, synthetic data.* · **[Open the live dashboard](https://ai-risk-forecasting-lab-hhtduu86mwnnyngnrql8sv.streamlit.app/)**
 
 How much cash does a general insurer need to keep liquid, and how far ahead can its cashflow be forecast with confidence? This project answers both for a fictional insurer, using time series models, machine learning and Monte Carlo simulation, and ends in an interactive stress-testing dashboard.
 
@@ -47,6 +47,8 @@ The notebooks are written in Indonesian.
 - The 80% prediction interval covered only 62% of outcomes because SARIMA assumes normal errors. Wider intervals or a separate catastrophe buffer are needed before using them for cash decisions.
 
 ## Dashboard
+
+Live: https://ai-risk-forecasting-lab-hhtduu86mwnnyngnrql8sv.streamlit.app/
 
 ![Dashboard, severe scenario](reports/figures/dashboard.png)
 
